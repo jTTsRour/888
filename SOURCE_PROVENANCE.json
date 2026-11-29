@@ -1,0 +1,26 @@
+{
+  "repository": "https://github.com/pastow/ovr-skinchanger",
+  "commit": "3f131e9e6e75bc8a04e48ee3a5f81ef2f75c811b",
+  "archive_sha256": "2fbe95463bf65bfcfe2e7e2851dac77ced8496c1423b406bcdf1629e3c09b6fd",
+  "modifications": [
+    "MSVC CMake build and pinned protocols",
+    "Transactional hooks and initialization event handshake",
+    "Russian launcher with static compatibility gate",
+    "Bounded Snappy string-table decoding",
+    "Updated ParticlePropertyCreate and narrowed ModelLookupPoseParameter signatures"
+  ],
+  "particle_signature_source": {
+    "source": "https://github.com/VoltCoreLabs/VoltChanger/blob/main/upstream/src/Misc/Patterns.h",
+    "github_blob_sha": "f5fda10515b1a9a60f5fe0ff6908889933764223",
+    "pattern": "4C 8B DC 49 89 5B 08 49 89 6B 18 49 89 73 20 57 48 81 EC 90 00 00 00 8B 05 ? ? ? ? 48 8B E9 F2 0F 10 05 ? ? ? ? 33 C9 F2 0F 11 44 24 44 41 8B F0",
+    "matches": [
+      {
+        "rva": 61007072,
+        "rva_hex": "0x3A2E4E0",
+        "section": ".text",
+        "file_offset": 61004000
+      }
+    ]
+  },
+  "pose_signature_evidence": "reports/compatibility-evidence.json"
+}

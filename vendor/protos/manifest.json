@@ -1,0 +1,23 @@
+{
+  "revision": "c7e3e87ad7e80834ec58ecbdced48eee65131752",
+  "sha256": {
+    "usermessages.proto": "fc94b7119abc404b701859570e609cbe5ad0314d288473a57c2d7267ac3fbcf4",
+    "networkbasetypes.proto": "0b19bfee340a9b4392b50fead0f72e877345554f27d886f1a99f2ff3dfd3823a",
+    "network_connection.proto": "f84b5488f171aff2b9e524a33e5f415531c34dc8519fa2b9135aab0b31253869",
+    "valveextensions.proto": "213e87b2fc6fe129765c84392413791d749e6fcf435993d1a45c07ad390eba55",
+    "steammessages.proto": "ea5619cc901da5291d50c4aac024883c13def83113b47981f6a15b9e912b8464",
+    "netmessages.proto": "e446fabb742927c39f352742062473505fa39fd333b5caa416183aad9e891048",
+    "source2_steam_stats.proto": "59714671e7fdb452ae5f6299b827ee8fd5d6df9625d8acf653d0b9fe4303382a",
+    "gcsdk_gcmessages.proto": "64a82013f55b8dcf5c9410197fe12778e316bd82f0676b0856a22207e316312e",
+    "steammessages_steamlearn.steamworkssdk.proto": "3615f8386b048c2be3c3e52b2595ec83a6f61580ef8f95eca69198019440bccc",
+    "steammessages_unified_base.steamworkssdk.proto": "e0fe2674a471393d72ecdf966718192e62f2f423605511249e434c25f56fd1ee",
+    "econ_gcmessages.proto": "285b2e9802726038c12b7b2c18da124bdae7ed0c4a41ffe64811ece0612bd8ae",
+    "base_gcmessages.proto": "aafb8c1dbb2a5487ca2ffdf2a21a6556d6fece0b2542994d7ecb0bad56d431bf",
+    "econ_shared_enums.proto": "78058a29f68dde18e013cc016d9ad08e7e9db841a2e503b1c48232874a346526",
+    "dota_usermessages.proto": "edb763a56debf58b190bfc0d5c1584d3ca7c1dd2d007e5582fb206fd8bdf4d09",
+    "dota_commonmessages.proto": "8f5209e2fa7e8805e4b3fafcaa7dbfe9703485f4bad9532cb6533cbd7c2ea689",
+    "dota_shared_enums.proto": "0e8a4911320014cce5384c148721c351eaa20947e79b1664e206eb9d00e9ae00",
+    "event_gcmessages_common.proto": "1e25a74f0955babbe898e55e36c6b2e9fdf37b8e849bc32b3da012bc9d495e04",
+    "events.proto": "3337f2aee51871196bce71c26586aa2d589788f82c7ddd71fd5a3bfd2c7979fc"
+  }
+}

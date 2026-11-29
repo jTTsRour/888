@@ -1,0 +1,9 @@
+.tools/
+build/
+dist/
+__pycache__/
+*.pyc
+*.spec
+reports/
+*.log
+ovr_skins.cfg
