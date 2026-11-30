@@ -2,6 +2,7 @@
 
 #include "Changer/Items/AssetPrecache.h"
 #include "Changer/Items/FakeLoadout.h"
+#include "SDK/EntitySystem/CGameEntitySystem.h"
 #include "SDK/EntitySystem/EntityUtils/C_DOTAPlayerController.h"
 #include "SDK/EntitySystem/EntityUtils/C_DOTA_BaseNPC_Hero.h"
 #include "SDK/Logger/Logger.h"
@@ -14,6 +15,7 @@
 #include <map>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -335,13 +337,6 @@ void NetSkins::Update()
     Want = std::move(State);
 }
 
-int NetSkins::LocalHeroIndex()
-{
-    std::lock_guard<std::mutex> Lock(WantMutex);
-    return Want.Index;
-}
-
-
 bool NetSkins::IsSwapped(int Index, std::uint64_t ModelId)
 {
     std::lock_guard<std::mutex> Lock(SwappedMutex);
@@ -351,12 +346,24 @@ bool NetSkins::IsSwapped(int Index, std::uint64_t ModelId)
 
 bool NetSkins::IsOwnHero(int Index)
 {
-    if (Index < 0)
+    const C_DOTA_BaseNPC_Hero* LocalHero = C_DOTAPlayerController::LocalHero();
+    const CGameEntitySystem* Entities = CGameEntitySystem::Get();
+    if (!LocalHero || !Entities)
         return false;
-    if (Index == LocalHeroIndex())
+
+    const C_BaseEntity* Entity = Entities->Entity(Index);
+    if (!Entity)
+        return false;
+    if (Entity == LocalHero)
         return true;
-    std::lock_guard<std::mutex> Lock(SwappedMutex);
-    return Swapped.count(Index) != 0;
+
+    const char* Name = Entity->DesignerName();
+    if (!Name || !std::string_view(Name).starts_with("npc_dota_hero_"))
+        return false;
+
+    const auto* Hero = static_cast<const C_DOTA_BaseNPC_Hero*>(Entity);
+    const auto PlayerId = LocalHero->PlayerID();
+    return PlayerId >= 0 && Hero->PlayerID() == PlayerId && IsSwapped(Index, Hero->ModelId());
 }
 
 std::uint64_t NetSkins::DefaultModelOf(int Index)

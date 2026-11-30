@@ -70,12 +70,17 @@ namespace
         }
     }
 
-    bool SelectRootContext(void* Isolate, const UIEngine* Engine)
+    struct PanelContext
     {
-        V8::Local BestContext = nullptr;
-        V8::Local BestRoot = nullptr;
-        int BestDepth = -1;
+        V8::Local Context = nullptr;
+        V8::Local Root = nullptr;
+        int Depth = -1;
+    };
 
+    PanelContext FindRootContext(void* Isolate, const UIEngine* Engine, const char* PanelId,
+                                 const char* RequiredGlobal = nullptr)
+    {
+        PanelContext Best;
         std::int32_t Count = Engine->PanelContextCount();
         for (std::int32_t Index = 0; Index < Count; ++Index)
         {
@@ -89,31 +94,38 @@ namespace
             int Depth = -1;
             V8::Local Root = FindRoot(Isolate, Context, Depth);
             std::string Id = Root ? ReadString(Isolate, Context, Root, "id") : std::string();
+            bool Suitable = Id == PanelId;
+            if (Suitable && RequiredGlobal)
+            {
+                const auto Binding = V8::Get(Isolate, V8::ContextGlobal(Context), Context, RequiredGlobal);
+                Suitable = Binding && V8::IsObject(Binding);
+            }
             V8::ContextExit(Context);
 
             if (!ReportedRoots && Root)
                 Log("Panel context %d root %s depth %d", Index, Id.c_str(), Depth);
 
-            if (Id == RootPanelId && (BestDepth < 0 || Depth < BestDepth))
-            {
-                BestContext = Context;
-                BestRoot = Root;
-                BestDepth = Depth;
-            }
+            if (Suitable && (Best.Depth < 0 || Depth < Best.Depth))
+                Best = {Context, Root, Depth};
         }
         ReportedRoots = true;
+        return Best;
+    }
 
-        if (!BestContext)
+    bool SelectRootContext(void* Isolate, const UIEngine* Engine)
+    {
+        const auto Best = FindRootContext(Isolate, Engine, RootPanelId);
+        if (!Best.Context)
             return false;
 
-        RootContext = V8::Globalize(Isolate, BestContext);
-        RootPanel = V8::Globalize(Isolate, BestRoot);
-        Log("Panorama root %s depth %d", RootPanelId, BestDepth);
+        RootContext = V8::Globalize(Isolate, Best.Context);
+        RootPanel = V8::Globalize(Isolate, Best.Root);
+        Log("Panorama root %s depth %d", RootPanelId, Best.Depth);
         return RootContext && RootPanel;
     }
 }
 
-Panorama::Scope::Scope()
+Panorama::Scope::Scope(PanelRoot Root)
 {
     UIEngine* Engine = UIEngine::Get();
     if (!Engine)
@@ -127,10 +139,17 @@ Panorama::Scope::Scope()
     V8::OpenHandleScope(Handles, Isolate);
     V8::OpenTryCatch(Catch, Isolate);
 
-    if (!RootContext && !SelectRootContext(Isolate, Engine))
+    if (Root == PanelRoot::Hud)
+    {
+        Context = FindRootContext(Isolate, Engine, "DotaHud", "Particles").Context;
+    }
+    else if (RootContext || SelectRootContext(Isolate, Engine))
+    {
+        Context = V8::CreateHandle(Isolate, *RootContext);
+    }
+    if (!Context)
         return;
 
-    Context = V8::CreateHandle(Isolate, *RootContext);
     V8::ContextEnter(Context);
 
     PreviousIsolate = CurrentIsolate;

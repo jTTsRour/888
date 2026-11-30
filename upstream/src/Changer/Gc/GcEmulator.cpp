@@ -1,7 +1,7 @@
 #include "GcEmulator.h"
 
+#include "Changer/Inventory/InventorySync.h"
 #include "Hooks/GcRecvHook.h"
-#include "SDK/SteamAPI/ISteamUser.h"
 
 #include "gcsdk_gcmessages.pb.h"
 
@@ -55,12 +55,9 @@ void GcEmulator::SendItems(const std::vector<CSOEconItem>& Added, const std::vec
     if (Added.empty() && Modified.empty())
         return;
 
-    GcRecvHook::SoOwner Owner = GcRecvHook::Owner();
-    if (!Owner.Valid)
-    {
-        ISteamUser* User = ISteamUser::Get();
-        Owner.Id = User ? User->GetSteamID() : 0;
-    }
+    const auto Owner = GcRecvHook::LocalOwner();
+    if (!Owner.Id)
+        return;
 
     CMsgSOMultipleObjects Update;
     Update.mutable_owner_soid()->set_type(SoOwnerTypeUser);
@@ -70,13 +67,13 @@ void GcEmulator::SendItems(const std::vector<CSOEconItem>& Added, const std::vec
     {
         auto* Object = Update.add_objects_added();
         Object->set_type_id(SoTypeEconItem);
-        Object->set_object_data(Item.SerializeAsString());
+        Object->set_object_data(InventorySync::SerializeForClient(Item));
     }
     for (const CSOEconItem& Item : Modified)
     {
         auto* Object = Update.add_objects_modified();
         Object->set_type_id(SoTypeEconItem);
-        Object->set_object_data(Item.SerializeAsString());
+        Object->set_object_data(InventorySync::SerializeForClient(Item));
     }
     Push(EMsgSoUpdateMultiple, CMsgProtoBufHeader(), Update.SerializeAsString());
 }

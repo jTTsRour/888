@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <cstdlib>
 #include <cwchar>
 
 #include "Hooks/Hooks.h"

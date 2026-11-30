@@ -6,7 +6,9 @@
 #include "Changer/Items/ItemSockets.h"
 #include "Changer/Gc/ItemStyles.h"
 #include "Changer/Inventory/RealItems.h"
+#include "Changer/Match/EmblemEffect.h"
 #include "Changer/Unusual/UnusualStore.h"
+#include "Hooks/GcRecvHook.h"
 #include "SDK/GC/CGCClient.h"
 #include "SDK/Logger/Logger.h"
 #include "SDK/SteamAPI/ISteamUser.h"
@@ -36,7 +38,7 @@ namespace
     bool IsLocalOwner(const CMsgSOIDOwner& Owner)
     {
         ISteamUser* User = ISteamUser::Get();
-        return Owner.type() == SoOwnerTypeUser && User && Owner.id() == User->GetSteamID();
+        return Owner.type() == SoOwnerTypeUser && Owner.id() && User && Owner.id() == User->GetSteamID();
     }
 
     std::set<std::uint32_t> OccupiedSlots()
@@ -44,7 +46,8 @@ namespace
         std::set<std::uint32_t> Occupied;
         FakeItems::ForEach([&](CSOEconItem& Item) {
             for (const auto& State : Item.equipped_state())
-                Occupied.insert((State.new_slot() << 16) | (State.new_class() & 0xFFFF));
+                if (!EmblemEffect::UsesPersonalAura(Item.def_index(), State.new_class(), State.new_slot()))
+                    Occupied.insert((State.new_slot() << 16) | (State.new_class() & 0xFFFF));
         });
         return Occupied;
     }
@@ -168,7 +171,7 @@ namespace
 
         std::vector<CSOEconItem> Fakes = PreparedFakes();
         for (const CSOEconItem& Fake : Fakes)
-            Items->add_object_data(Fake.SerializeAsString());
+            Items->add_object_data(InventorySync::SerializeForClient(Fake));
 
         Body = Message.SerializeAsString();
         return true;
@@ -214,9 +217,25 @@ namespace
     }
 }
 
+std::string InventorySync::SerializeForClient(const CSOEconItem& Item)
+{
+    if (!FakeItems::IsFake(Item.id()) || Item.equipped_state_size() == 0)
+        return Item.SerializeAsString();
+
+    CSOEconItem Out = Item;
+    auto* States = Out.mutable_equipped_state();
+    for (int Index = States->size() - 1; Index >= 0; --Index)
+    {
+        const auto& State = States->Get(Index);
+        if (EmblemEffect::UsesPersonalAura(Item.def_index(), State.new_class(), State.new_slot()))
+            States->DeleteSubrange(Index, 1);
+    }
+    return Out.SerializeAsString();
+}
+
 void InventorySync::Update()
 {
-    if (Started || !CGCClient::Get() || !ISteamUser::Get())
+    if (Started || !CGCClient::Get() || !GcRecvHook::LocalOwner().Id)
         return;
     Started = true;
     EnsureSubscribed();

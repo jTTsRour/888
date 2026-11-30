@@ -9,12 +9,11 @@ namespace GcRecvHook
     {
         std::uint64_t Id = 0;
         std::uint64_t Version = 0;
-        bool          Valid = false;
     };
 
     bool Install();
     void PushFake(std::vector<std::uint8_t> Message);
     void Pump();
     void Update();
-    SoOwner Owner();
+    SoOwner LocalOwner();
 }

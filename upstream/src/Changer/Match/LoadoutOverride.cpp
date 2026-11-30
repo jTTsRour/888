@@ -1,6 +1,7 @@
 #include "LoadoutOverride.h"
 
 #include "Changer/Inventory/FakeItems.h"
+#include "Changer/Match/EmblemEffect.h"
 #include "SDK/Econ/CDOTAInventoryManager.h"
 #include "SDK/Econ/CDOTAPlayerInventory.h"
 #include "SDK/Econ/C_EconItemView.h"
@@ -22,6 +23,8 @@ namespace
     {
         std::uint64_t Found = 0;
         FakeItems::ForEach([&](CSOEconItem& Item) {
+            if (EmblemEffect::UsesPersonalAura(Item.def_index(), HeroId, Slot))
+                return;
             for (const auto& State : Item.equipped_state())
                 if (State.new_class() == HeroId && State.new_slot() == Slot)
                     Found = Item.id();

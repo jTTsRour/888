@@ -114,7 +114,7 @@ bool EquipItems::OnRequest(const void* Data, std::uint32_t Size)
     InventorySync::Refresh();
 
     CMsgClientToGCEquipItemsResponse Response;
-    Response.set_so_cache_version_id(GcRecvHook::Owner().Version);
+    Response.set_so_cache_version_id(GcRecvHook::LocalOwner().Version);
     GcEmulator::Respond(EMsgEquipItemsResponse, RequestHeader, Response);
     return true;
 }

@@ -8,10 +8,16 @@ namespace Panorama
 {
     using Handler = void (*)(std::intptr_t Argument);
 
+    enum class PanelRoot
+    {
+        Dashboard,
+        Hud,
+    };
+
     class Scope
     {
     public:
-        Scope();
+        explicit Scope(PanelRoot Root = PanelRoot::Dashboard);
         ~Scope();
 
         Scope(const Scope&) = delete;

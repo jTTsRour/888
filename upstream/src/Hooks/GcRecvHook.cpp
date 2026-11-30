@@ -5,6 +5,7 @@
 #include "SDK/GC/CGCClient.h"
 #include "SDK/Logger/Logger.h"
 #include "SDK/Memory/Memory.h"
+#include "SDK/SteamAPI/ISteamUser.h"
 
 #include "gcsdk_gcmessages.pb.h"
 
@@ -57,6 +58,12 @@ namespace
     std::mutex          OwnerMutex;
     GcRecvHook::SoOwner CurrentOwner;
 
+    std::uint64_t LocalSteamId()
+    {
+        ISteamUser* User = ISteamUser::Get();
+        return User ? User->GetSteamID() : 0;
+    }
+
     void CaptureOwner(std::uint32_t EMsg, const std::string& Body)
     {
         CMsgSOIDOwner Owner;
@@ -89,10 +96,10 @@ namespace
         {
             return;
         }
-        if (Owner.type() != 1)
+        if (Owner.type() != 1 || !Owner.id() || Owner.id() != LocalSteamId())
             return;
         std::lock_guard<std::mutex> Lock(OwnerMutex);
-        CurrentOwner = {Owner.id(), Version, true};
+        CurrentOwner = {Owner.id(), Version};
         if (EMsg == 24)
             Log("SO cache subscribed owner %llu version %llu", static_cast<unsigned long long>(CurrentOwner.Id),
                 static_cast<unsigned long long>(CurrentOwner.Version));
@@ -273,10 +280,11 @@ void GcRecvHook::Update()
         Detour(Client);
 }
 
-GcRecvHook::SoOwner GcRecvHook::Owner()
+GcRecvHook::SoOwner GcRecvHook::LocalOwner()
 {
+    const std::uint64_t SteamId = LocalSteamId();
     std::lock_guard<std::mutex> Lock(OwnerMutex);
-    return CurrentOwner;
+    return CurrentOwner.Id == SteamId ? CurrentOwner : SoOwner{SteamId, 0};
 }
 
 bool GcRecvHook::Install()
